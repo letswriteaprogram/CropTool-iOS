@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0B0D12">
+<title>Crop Tool</title>
+<style>
+:root{
+  --bg:#0B0D12;--surface:#14171F;--surface2:#1D212B;--text:#F2F5FB;--muted:#8B94A8;--line:rgba(255,255,255,.08);
+  --accent:#4C8DFF;--accent2:#7C5CFF;--on-accent:#fff;--accent-soft:rgba(76,141,255,.14);--glow:rgba(76,141,255,.35);
+  --danger:#FF4D4F;--ok:#2FD07A;--shadow:0 8px 28px rgba(0,0,0,.35);--grad:linear-gradient(135deg,var(--accent),var(--accent2));color-scheme:dark;
+}
+:root[data-theme="aurora"]{
+  --bg:#140C22;--surface:#1F1433;--surface2:#2C1C45;--text:#FFF4F9;--muted:#B9A3CC;--line:rgba(255,190,230,.11);
+  --accent:#FF4F8B;--accent2:#7C5CFF;--on-accent:#fff;--accent-soft:rgba(255,79,139,.15);--glow:rgba(255,79,139,.38);
+  --grad:linear-gradient(135deg,#7C5CFF 0%,#FF4F8B 55%,#FFA043 100%);
+  --danger:#FF5468;--ok:#5BE39A;--shadow:0 8px 28px rgba(0,0,0,.42);color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F3F5FA;--surface:#FFFFFF;--surface2:#EBEEF5;--text:#0F172A;--muted:#64748B;--line:rgba(15,23,42,.09);
+  --accent:#2F66F2;--accent2:#6C4DF5;--on-accent:#fff;--accent-soft:rgba(47,102,242,.10);--glow:rgba(47,102,242,.30);
+  --danger:#E5323B;--ok:#13A55B;--shadow:0 8px 28px rgba(30,41,90,.09);color-scheme:light;
+}
+:root[data-theme="ocean"]{
+  --bg:#071A21;--surface:#0D2A33;--surface2:#143641;--text:#E7F8F7;--muted:#84A9B1;--line:rgba(160,240,235,.10);
+  --accent:#1CC8B4;--accent2:#3B9BFF;--on-accent:#04201F;--accent-soft:rgba(28,200,180,.14);--glow:rgba(28,200,180,.32);
+  --danger:#FF5E6C;--ok:#38E08F;--shadow:0 8px 28px rgba(0,0,0,.4);color-scheme:dark;
+}
+:root[data-theme="sunset"]{
+  --bg:#1A1020;--surface:#26162F;--surface2:#331E40;--text:#FFF1EF;--muted:#BB9DB6;--line:rgba(255,200,220,.10);
+  --accent:#FF7A59;--accent2:#FF4F8B;--on-accent:#2B0E10;--accent-soft:rgba(255,122,89,.15);--glow:rgba(255,100,100,.34);
+  --danger:#FF5468;--ok:#5BE39A;--shadow:0 8px 28px rgba(0,0,0,.42);color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;user-select:none;-webkit-user-select:none;transition:background .25s}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+.hidden{display:none!important}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative}
+#scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px}
+.view{display:none}.view.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.head{padding:20px 4px 10px}
+.head h1{margin:0;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.5px}
+.head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:22px 4px 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row .grow{flex:1;min-width:0}
+.row .tt{font-size:15px;font-weight:600}
+.row .dd{font-size:12.5px;color:var(--muted);margin-top:1px}
+.row .val{color:var(--muted);font-size:14px;text-align:right;font-variant-numeric:tabular-nums;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.note{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:16px;padding:15px 18px;font-size:16px;font-weight:700;background:var(--surface2);color:var(--text);transition:transform .08s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5}
+.btn.pri{background:var(--grad);color:var(--on-accent);box-shadow:0 10px 26px var(--glow)}
+.btn.sm{width:auto;padding:9px 16px;font-size:14px;border-radius:12px}
+.btn.tint{background:var(--accent-soft);color:var(--accent)}
+.btn.danger{background:var(--danger);color:#fff}
+.btns{display:flex;gap:10px}.btns .btn{flex:1}
+
+/* segmented + chips */
+.seg{display:flex;background:var(--surface2);border-radius:14px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:11px;padding:9px 6px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+:root[data-theme="light"] .seg button.on{box-shadow:0 2px 8px rgba(30,41,90,.14)}
+.seg.dis{opacity:.4;pointer-events:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:8px 15px;background:var(--surface2);color:var(--text);font-size:14px;font-weight:600}
+.chip.on{background:var(--grad);color:var(--on-accent)}
+.sw{position:relative;flex:none;width:50px;height:30px;border-radius:15px;border:0;background:var(--surface2);padding:0;transition:background .2s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--accent)}.sw[aria-checked="true"]::after{transform:translateX(20px)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;background:rgba(47,208,122,.14);color:var(--ok)}
+.pill .ic{width:14px;height:14px;stroke-width:2.6}
+
+/* location card */
+.loc{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.loc .ico{width:42px;height:42px}
+.loc .nm{font-weight:700;font-size:14.5px;word-break:break-word}
+.loc .lb{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.warn{font-size:12.5px;color:var(--danger);margin-top:2px}
+
+/* capture modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mode{border:1.5px solid var(--line);background:var(--surface);border-radius:18px;padding:14px 4px 12px;text-align:center;transition:.15s}
+.mode .ic{width:34px;height:34px;margin:0 auto 8px;display:block;color:var(--muted)}
+.mode b{display:block;font-size:13.5px}
+.mode small{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.25}
+.mode.on{border-color:var(--accent);background:var(--accent-soft)}
+.mode.on .ic{color:var(--accent)}
+
+/* record */
+.recwrap{display:flex;flex-direction:column;align-items:center;padding:14px 0 4px}
+.recbtn{position:relative;width:150px;height:150px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(145deg,#FF5A5F,#E5262E);box-shadow:0 14px 40px rgba(255,70,70,.38);transition:transform .15s}
+.recbtn:active{transform:scale(.96)}
+.recbtn i{display:block;width:54px;height:54px;border-radius:50%;background:#fff;transition:all .25s}
+.recbtn.on i{width:44px;height:44px;border-radius:12px}
+.recbtn.on::before,.recbtn.on::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,90,95,.6);animation:ring 1.8s ease-out infinite}
+.recbtn.on::after{animation-delay:.9s}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.55);opacity:0}}
+.rtime{font-size:44px;font-weight:800;letter-spacing:-1px;margin-top:18px;font-variant-numeric:tabular-nums}
+.rtime.idle{color:var(--muted)}
+.rstat{color:var(--muted);font-size:14px;margin-top:2px;text-align:center;max-width:300px}
+@media (prefers-reduced-motion:reduce){.recbtn.on::before,.recbtn.on::after{animation:none}}
+
+/* theme + language pickers */
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.theme{border:2px solid transparent;border-radius:16px;padding:0;background:none;text-align:left;overflow:hidden;position:relative}
+.theme .pv{height:70px;border-radius:14px 14px 0 0;padding:10px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-bottom:0}
+.theme .pv i{display:block;height:8px;border-radius:4px}
+.theme .nm{padding:8px 10px;font-size:13.5px;font-weight:700;background:var(--surface2);border-radius:0 0 14px 14px;display:flex;justify-content:space-between;align-items:center}
+.theme.on{border-color:var(--accent)}
+.theme .ck{width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:none;place-items:center}
+.theme.on .ck{display:grid}.theme .ck .ic{width:12px;height:12px;stroke-width:3}
+
+/* thumb */
+.thumb{width:100%;max-height:200px;object-fit:contain;border-radius:14px;background:var(--surface2);display:block;margin-bottom:12px}
+video.prev{width:100%;max-height:36vh;border-radius:14px;background:#000;display:block}
+.pvwrap{position:relative}
+.playbtn{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.playbtn:active{transform:scale(.94)}
+.bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+
+/* tab bar */
+.tabbar{display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}
+.tabbar button{flex:1;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:14px;font-size:11.5px;font-weight:700}
+.tabbar button.on{color:var(--accent);background:var(--accent-soft)}
+.tabbar .ic{width:25px;height:25px}
+
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.obar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.obar h2{margin:0;font-size:18px;font-weight:800}
+.ibtn{width:42px;height:42px;border-radius:14px;border:0;background:var(--surface2);display:grid;place-items:center}
+.ed-host{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
+.ed-ctl{padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);border-radius:22px 22px 0 0}
+.stagewrap{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:22px;top:22px;overflow:hidden;border-radius:6px;background:#000}
+.stage canvas{display:block}
+.crop{position:absolute;border:1.5px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.6);touch-action:none;cursor:move}
+.crop::before,.crop::after{content:"";position:absolute;pointer-events:none}
+.crop::before{left:33.33%;right:33.33%;top:0;bottom:0;border-left:.5px solid rgba(255,255,255,.45);border-right:.5px solid rgba(255,255,255,.45)}
+.crop::after{top:33.33%;bottom:33.33%;left:0;right:0;border-top:.5px solid rgba(255,255,255,.45);border-bottom:.5px solid rgba(255,255,255,.45)}
+.hd{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;display:flex;align-items:center;justify-content:center}
+.hd::after{content:"";width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.sizes{display:flex;align-items:center;gap:8px;margin-top:10px}
+.sizes label{font-size:12px;color:var(--muted);font-weight:700}
+.sizes input{width:100%;min-width:0;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:15px;font-weight:700;text-align:center;user-select:text;-webkit-user-select:text}
+.sizes .x{color:var(--muted);font-weight:800}
+.edinfo{font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+
+.sheetbg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;background:var(--surface);border-radius:26px 26px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{margin:12px 0 6px;font-size:20px}.sheet p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--surface2);margin:-8px auto 8px}
+
+/* onboarding */
+.onb{padding:0 20px;flex:1;overflow-y:auto}
+.onb .logo{width:88px;height:88px;border-radius:26px;margin:36px auto 18px;display:grid;place-items:center;background:var(--grad);color:var(--on-accent);box-shadow:0 14px 36px var(--glow)}
+.onb .logo .ic{width:46px;height:46px;stroke-width:1.6}
+.onb h2{font-size:26px;text-align:center;margin:0 0 8px;letter-spacing:-.4px}
+.onb .sub{text-align:center;color:var(--muted);margin:0 auto 22px;max-width:320px}
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:15px 16px;margin-bottom:10px;font-size:17px;font-weight:700;text-align:left}
+.opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.opt .ic{color:var(--accent);opacity:0}.opt.on .ic{opacity:1}
+.dots{display:flex;gap:6px;justify-content:center;padding:6px 0 10px}
+.dots i{width:7px;height:7px;border-radius:4px;background:var(--surface2);transition:.2s}.dots i.on{width:22px;background:var(--accent)}
+.onb-foot{padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:var(--text);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:13.5px;font-weight:600;max-width:88%;text-align:center;opacity:0;pointer-events:none;transition:.22s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-shot" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="2"/></symbol>
+<symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><rect x="9" y="4.5" width="6" height="15" rx="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-half" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><rect x="9" y="4.5" width="6" height="7" rx="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-custom" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-disk" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 4v5h8V4M8 20v-6h8v6"/></symbol>
+<symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+</svg>
+
+<div id="app">
+  <div id="scroll">
+
+    <!-- ============ SCREENSHOT ============ -->
+    <section class="view on" id="v-shot">
+      <div class="head"><h1 data-i="t_shot"></h1><p data-i="s_shot"></p></div>
+      <div class="card loc" data-loc>
+        <div class="ico"><svg class="ic"><use href="#i-folder"/></svg></div>
+        <div class="grow" style="flex:1;min-width:0"><div class="lb" data-i="loc_label"></div><div class="nm locname"></div><div class="warn locwarn hidden" data-i="loc_lost"></div></div>
+        <button class="btn sm tint" data-act="pickFolder" data-i="loc_change"></button>
+      </div>
+
+      <div class="sec" data-i="sec_mode"></div>
+      <div class="modes">
+        <button class="mode" data-m="full"><svg class="ic"><use href="#i-full"/></svg><b data-i="m_full"></b><small data-i="m_full_d"></small></button>
+        <button class="mode" data-m="half"><svg class="ic"><use href="#i-half"/></svg><b data-i="m_half"></b><small data-i="m_half_d"></small></button>
+        <button class="mode" data-m="custom"><svg class="ic"><use href="#i-custom"/></svg><b data-i="m_custom"></b><small data-i="m_custom_d"></small></button>
+      </div>
+      <div class="seg" id="partSeg" style="margin-top:12px"></div>
+      <p class="note" id="modeHint"></p>
+
+      <div class="sec" data-i="sec_delay"></div>
+      <div class="seg" id="delaySeg"></div>
+
+      <button class="btn pri" id="shotBtn" style="margin-top:20px"><svg class="ic"><use href="#i-shot"/></svg><span data-i="btn_shot"></span></button>
+      <p class="note" data-i="shot_note" style="text-align:center"></p>
+      <button class="btn" id="galleryBtn" style="margin-top:12px"><svg class="ic"><use href="#i-image"/></svg><span data-i="btn_gallery"></span></button>
+      <input type="file" id="fileShot" accept="image/*" class="hidden">
+
+      <div class="card hidden" id="lastCard" style="margin-top:18px">
+        <div class="sec" style="margin:0 0 10px" data-i="last_title"></div>
+        <img class="thumb hidden" id="lastThumb" alt="">
+        <div class="row" style="padding-top:0"><div class="ico" style="background:rgba(47,208,122,.14);color:var(--ok)"><svg class="ic"><use href="#i-check"/></svg></div><div class="grow"><div class="dd" data-i="saved_lbl"></div><div class="tt" id="lastPath" style="word-break:break-word;font-size:14px"></div></div></div>
+        <div class="btns" style="margin-top:6px"><button class="btn tint" id="lastOpen"><svg class="ic"><use href="#i-open"/></svg><span data-i="btn_open"></span></button><button class="btn tint" id="lastShare"><svg class="ic"><use href="#i-share"/></svg><span data-i="btn_share"></span></button></div>
+      </div>
+    </section>
+
+    <!-- ============ RECORD ============ -->
+    <section class="view" id="v-rec">
+      <div class="head"><h1 data-i="t_rec"></h1><p data-i="s_rec"></p></div>
+      <div class="card loc" data-loc>
+        <div class="ico"><svg class="ic"><use href="#i-folder"/></svg></div>
+        <div class="grow" style="flex:1;min-width:0"><div class="lb" data-i="loc_label"></div><div class="nm locname"></div><div class="warn locwarn hidden" data-i="loc_lost"></div></div>
+        <button class="btn sm tint" data-act="pickFolder" data-i="loc_change"></button>
+      </div>
+
+      <div class="recwrap">
+        <button class="recbtn" id="recBtn" aria-label="Record"><i></i></button>
+        <div class="rtime idle" id="rTime">00:00</div>
+        <div class="rstat" id="rStat"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="row"><div class="ico"><svg class="ic"><use href="#i-screen"/></svg></div><div class="grow"><div class="tt" data-i="rec_sys"></div><div class="dd" data-i="rec_sys_d"></div></div><button class="sw" id="swSys" role="switch" aria-checked="true"></button></div>
+        <div class="row"><div class="ico"><svg class="ic"><use href="#i-mic"/></svg></div><div class="grow"><div class="tt" data-i="rec_mic"></div><div class="dd" data-i="rec_mic_d"></div></div><button class="sw" id="swMic" role="switch" aria-checked="true"></button></div>
+        <div class="row" style="display:block"><div class="tt" style="margin-bottom:8px" data-i="rec_delay"></div><div class="seg" id="rdelaySeg"></div></div>
+        <div class="row"><div class="grow tt" data-i="rec_out"></div><div class="val" id="recOut">-</div></div>
+      </div>
+      <p class="note" data-i="rec_call"></p>
+
+      <div class="card hidden" id="recResult">
+        <div class="pvwrap" style="margin-bottom:12px"><video class="prev" id="recVid" playsinline preload="auto"></video><button class="playbtn" id="recPlay" aria-label="Play"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
+        <div class="row" style="padding-top:0"><div class="ico" style="background:rgba(47,208,122,.14);color:var(--ok)"><svg class="ic"><use href="#i-check"/></svg></div><div class="grow"><div class="tt" data-i="rec_done"></div><div class="dd" id="recPath" style="word-break:break-word"></div></div></div>
+        <div class="btns" style="margin-top:6px"><button class="btn tint" id="recOpen"><svg class="ic"><use href="#i-open"/></svg><span data-i="btn_open"></span></button><button class="btn tint" id="recShare"><svg class="ic"><use href="#i-share"/></svg><span data-i="btn_share"></span></button></div>
+      </div>
+
+      <div class="sec" data-i="tool_title"></div>
+      <div class="card">
+        <button class="btn" id="pickVid"><svg class="ic"><use href="#i-video"/></svg><span data-i="tool_resize"></span></button>
+        <input type="file" id="fileVid" accept="video/*" class="hidden">
+        <div id="vidInfo" class="hidden" style="margin-top:10px">
+          <div class="row"><div class="grow tt" data-i="v_file"></div><div class="val" id="vName"></div></div>
+          <div class="row"><div class="grow tt" data-i="v_res"></div><div class="val" id="vRes"></div></div>
+          <div class="row"><div class="grow tt" data-i="v_dur"></div><div class="val" id="vDur"></div></div>
+          <div class="row"><div class="grow tt" data-i="v_size"></div><div class="val" id="vSize"></div></div>
+          <div class="row"><div class="grow tt" data-i="v_out"></div><div class="val" id="vOut"></div></div>
+          <p class="note" id="vNote"></p>
+          <button class="btn pri" id="vGo" style="margin-top:12px"></button>
+          <button class="btn hidden" id="vCancel" style="margin-top:10px" data-i="v_cancel"></button>
+          <div class="bar hidden" id="vBar"><i id="vBarI"></i></div>
+          <div class="note" id="vStatus"></div>
+          <div id="vSrcHolder"></div>
+          <video class="prev hidden" id="vidOut" controls playsinline style="margin-top:12px"></video>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="view" id="v-set">
+      <div class="head"><h1 data-i="t_set"></h1><p data-i="s_set"></p></div>
+
+      <div class="sec" data-i="st_appear"></div>
+      <div class="card">
+        <div class="tt" style="font-weight:700;margin-bottom:10px" data-i="st_theme"></div>
+        <div class="themes" id="themeGrid"></div>
+        <div class="tt" style="font-weight:700;margin:18px 0 10px" data-i="st_lang"></div>
+        <div class="seg" id="langSeg"></div>
+      </div>
+
+      <div class="sec" data-i="st_storage"></div>
+      <div class="card">
+        <div class="row" style="padding-top:0" data-loc><div class="ico"><svg class="ic"><use href="#i-folder"/></svg></div><div class="grow"><div class="tt locname"></div><div class="warn locwarn hidden" data-i="loc_lost"></div></div></div>
+        <div class="btns" style="margin-top:6px"><button class="btn tint" data-act="pickFolder"><span data-i="loc_choose"></span></button><button class="btn hidden" id="locReset"><span data-i="loc_reset"></span></button></div>
+        <p class="note" data-i="loc_hint"></p>
+      </div>
+
+      <div class="sec" data-i="st_perm"></div>
+      <div class="card" id="permList"></div>
+
+      <div class="sec" data-i="st_capture"></div>
+      <div class="card">
+        <div class="row" style="padding-top:0"><div class="grow"><div class="tt" data-i="st_auto"></div><div class="dd" data-i="st_auto_d"></div></div><button class="sw" id="swAuto" role="switch" aria-checked="true"></button></div>
+        <div class="row"><div class="grow tt" data-i="st_det"></div><div class="val" id="devRes"></div></div>
+        <div class="row"><div class="grow tt" data-i="st_dev"></div><div class="val" id="devName"></div></div>
+        <div class="tt" style="font-weight:700;margin:14px 0 8px" data-i="st_shotq"></div>
+        <div class="seg" id="qSeg2"></div>
+        <p class="note" data-i="st_shotq_d"></p>
+        <div class="tt" style="font-weight:700;margin:14px 0 8px" data-i="st_vres"></div>
+        <div class="seg" id="vSeg2"></div>
+      </div>
+
+      <div class="sec" data-i="st_sec"></div>
+      <div class="card">
+        <div class="row" style="padding-top:0"><div class="grow"><div class="tt" data-i="lock_t"></div><div class="dd" data-i="lock_d"></div></div><button class="sw" id="swLock" role="switch" aria-checked="false"></button></div>
+        <p class="note" data-i="sec_note"></p>
+      </div>
+
+      <div class="sec" data-i="st_about"></div>
+      <div class="card">
+        <div class="row" style="padding-top:0"><div class="grow tt" data-i="st_ver"></div><div class="val">2.6</div></div>
+        <button class="btn" id="replay" style="margin-top:8px"><span data-i="st_replay"></span></button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-t="shot" class="on"><svg class="ic"><use href="#i-shot"/></svg><span data-i="nav_shot"></span></button>
+    <button data-t="rec"><svg class="ic"><use href="#i-rec"/></svg><span data-i="nav_rec"></span></button>
+    <button data-t="set"><svg class="ic"><use href="#i-set"/></svg><span data-i="nav_set"></span></button>
+  </nav>
+
+  <!-- ============ EDITOR ============ -->
+  <div class="overlay hidden" id="editor">
+    <div class="obar"><button class="ibtn" id="edClose" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button><h2 data-i="ed_title"></h2><button class="btn pri sm" id="edSave" data-i="ed_save"></button></div>
+    <div class="ed-host" id="edHost">
+      <div class="stagewrap" id="wrap">
+        <div class="stage" id="stage"><canvas id="cv"></canvas><div class="crop" id="crop"></div></div>
+        <div class="hd" data-c="tl"></div><div class="hd" data-c="tr"></div><div class="hd" data-c="bl"></div><div class="hd" data-c="br"></div>
+      </div>
+    </div>
+    <div class="ed-ctl">
+      <div class="chips" id="aspects"></div>
+      <div class="sizes"><label data-i="ed_w"></label><input id="edW" type="number" inputmode="numeric"><span class="x">×</span><label data-i="ed_h"></label><input id="edH" type="number" inputmode="numeric"><button class="btn sm" id="edReset" data-i="ed_reset"></button></div>
+      <div class="seg" id="qSeg" style="margin-top:10px"></div>
+      <div class="edinfo" id="cropInfo"></div>
+    </div>
+  </div>
+
+  <!-- ============ SAVE-LOCATION SHEET ============ -->
+  <div class="sheetbg hidden" id="sheet">
+    <div class="sheet"><div class="grab"></div>
+      <div class="ico" style="width:52px;height:52px;border-radius:16px"><svg class="ic" style="width:28px;height:28px"><use href="#i-folder"/></svg></div>
+      <h3 data-i="sheet_title"></h3><p data-i="sheet_text"></p>
+      <button class="btn pri" id="sheetPick"><span data-i="loc_choose"></span></button>
+      <button class="btn" id="sheetDef" style="margin-top:10px"><span data-i="sheet_default"></span></button>
+    </div>
+  </div>
+
+  <!-- ============ ONBOARDING ============ -->
+  <div class="overlay hidden" id="onb">
+    <div class="onb" id="onbBody"></div>
+    <div class="dots" id="onbDots"></div>
+    <div class="onb-foot"><div class="btns"><button class="btn hidden" id="onbBack" data-i="ob_back"></button><button class="btn pri" id="onbNext"></button></div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* [key, English, Hindi, Hinglish] */
+var DICT_ROWS = [
+["nav_shot","Screenshot","स्क्रीनशॉट","Screenshot"],
+["nav_rec","Record","रिकॉर्ड","Record"],
+["nav_set","Settings","सेटिंग्स","Settings"],
+["t_shot","Screenshot","स्क्रीनशॉट","Screenshot"],
+["s_shot","Capture your screen in one tap","एक टैप में स्क्रीन कैप्चर करें","Ek tap me screen capture karo"],
+["t_rec","Screen recorder","स्क्रीन रिकॉर्डर","Screen recorder"],
+["s_rec","Tap once to start recording","रिकॉर्ड शुरू करने के लिए एक बार टैप करें","Record shuru karne ke liye ek baar tap karo"],
+["t_set","Settings","सेटिंग्स","Settings"],
+["s_set","Look, language and permissions","लुक, भाषा और परमिशन","Look, language aur permissions"],
+["loc_label","Saving to","यहाँ सेव होगा","Yahan save hoga"],
+["loc_default","Gallery (DCIM / CropTool / Images, Videos)","गैलरी (DCIM / CropTool / Images, Videos)","Gallery (DCIM / CropTool / Images, Videos)"],
+["loc_change","Change","बदलें","Badlo"],
+["loc_choose","Choose folder","फ़ोल्डर चुनें","Folder chuno"],
+["loc_lost","Folder access was lost. Choose it again.","फ़ोल्डर का एक्सेस चला गया। दोबारा चुनें।","Folder ka access chala gaya. Dobara chuno."],
+["loc_reset","Use default folder","डिफ़ॉल्ट फ़ोल्डर इस्तेमाल करें","Default folder use karo"],
+["loc_hint","Pick once and every screenshot and recording is saved there automatically. Android does not allow the storage root or the Download folder, so choose or create a sub-folder.","एक बार चुनें, फिर हर स्क्रीनशॉट और रिकॉर्डिंग अपने आप वहीं सेव होगी। Android स्टोरेज रूट या Download फ़ोल्डर की अनुमति नहीं देता, इसलिए कोई सब-फ़ोल्डर चुनें या बनाएँ।","Ek baar chuno, phir har screenshot aur recording apne aap wahin save hogi. Android storage root ya Download folder allow nahi karta, isliye koi sub-folder chuno ya banao."],
+["sheet_title","Where should files be saved?","फ़ाइलें कहाँ सेव हों?","Files kahan save hon?"],
+["sheet_text","Choose a folder once. After that everything saves there automatically, with no more questions.","एक बार फ़ोल्डर चुनें। इसके बाद सब कुछ अपने आप वहीं सेव होगा, दोबारा नहीं पूछा जाएगा।","Ek baar folder chuno. Uske baad sab kuch apne aap wahin save hoga, dobara nahi poochha jayega."],
+["sheet_default","Use default folder","डिफ़ॉल्ट फ़ोल्डर इस्तेमाल करें","Default folder use karo"],
+["sec_mode","Capture mode","कैप्चर मोड","Capture mode"],
+["m_full","Full screen","पूरी स्क्रीन","Full screen"],
+["m_half","Half screen","आधी स्क्रीन","Half screen"],
+["m_custom","Custom size","कस्टम साइज़","Custom size"],
+["m_full_d","Whole display","पूरा डिस्प्ले","Poora display"],
+["m_half_d","Top or bottom half","ऊपर या नीचे का आधा","Upar ya neeche ka aadha"],
+["m_custom_d","Crop it yourself","खुद क्रॉप करें","Khud crop karo"],
+["part_top","Top half","ऊपरी आधा","Upar ka aadha"],
+["part_bottom","Bottom half","निचला आधा","Neeche ka aadha"],
+["hint_full","Saves the whole screen straight to your folder.","पूरी स्क्रीन सीधे आपके फ़ोल्डर में सेव होती है।","Poori screen seedhe tumhare folder me save hoti hai."],
+["hint_half","Saves only the half you pick, straight to your folder.","चुना हुआ आधा हिस्सा सीधे आपके फ़ोल्डर में सेव होता है।","Chuna hua aadha hissa seedhe tumhare folder me save hota hai."],
+["hint_custom","After capturing, the crop editor opens so you can set any size.","कैप्चर के बाद क्रॉप एडिटर खुलता है, जहाँ आप कोई भी साइज़ रख सकते हैं।","Capture ke baad crop editor khulta hai, wahan koi bhi size rakh sakte ho."],
+["sec_delay","Delay","देरी","Delay"],
+["d_now","Instant","तुरंत","Turant"],
+["d_sec","{n} s","{n} सेक","{n} s"],
+["btn_shot","Take screenshot","स्क्रीनशॉट लें","Screenshot lo"],
+["shot_note","Android asks once: tap \"Start now\". The app then hides and captures automatically.","Android एक बार पूछेगा: \"Start now\" दबाएँ। फिर ऐप छिप जाएगा और अपने आप कैप्चर होगा।","Android ek baar poochega: \"Start now\" dabao. Phir app chhip jayegi aur apne aap capture hoga."],
+["btn_gallery","Crop an image from gallery","गैलरी से इमेज क्रॉप करें","Gallery se image crop karo"],
+["last_title","Last capture","आख़िरी कैप्चर","Aakhri capture"],
+["saved_lbl","Saved to","यहाँ सेव हुआ","Yahan save hua"],
+["btn_open","Open","खोलें","Kholo"],
+["btn_share","Share","शेयर","Share"],
+["ed_title","Crop","क्रॉप","Crop"],
+["ed_save","Save","सेव","Save"],
+["ed_reset","Reset","रीसेट","Reset"],
+["ed_w","Width","चौड़ाई","Width"],
+["ed_h","Height","ऊँचाई","Height"],
+["asp_free","Free","फ्री","Free"],
+["asp_screen","Screen","स्क्रीन","Screen"],
+["q_orig","Original","ओरिजिनल","Original"],
+["rec_tap","Tap to record","रिकॉर्ड करने के लिए टैप करें","Record karne ke liye tap karo"],
+["rec_on","Recording… tap to stop","रिकॉर्डिंग जारी है… रोकने के लिए टैप करें","Recording chal rahi hai… rokne ke liye tap karo"],
+["rec_saving","Saving…","सेव हो रहा है…","Save ho raha hai…"],
+["rec_sys","System sound","सिस्टम साउंड","System sound"],
+["rec_sys_d","Audio from apps and games (Android 10+)","ऐप्स और गेम की आवाज़ (Android 10+)","Apps aur games ki awaaz (Android 10+)"],
+["rec_mic","Microphone","माइक्रोफ़ोन","Microphone"],
+["rec_mic_d","Your voice","आपकी आवाज़","Apni awaaz"],
+["rec_delay","Start delay","शुरू होने में देरी","Start delay"],
+["rec_call","Recording a call? Put the call on speaker so both voices are picked up by the microphone. Some call apps block their own audio from being captured.","कॉल रिकॉर्ड कर रहे हैं? कॉल स्पीकर पर रखें ताकि दोनों आवाज़ें माइक्रोफ़ोन से आ सकें। कुछ कॉल ऐप अपनी आवाज़ कैप्चर होने से रोकते हैं।","Call record kar rahe ho? Call speaker par rakho taaki dono awaazein mic se aa sakein. Kuch call apps apni awaaz capture hone se rok deti hain."],
+["rec_off","Off","बंद","Off"],
+["rec_out","Output","आउटपुट","Output"],
+["rec_done","Recording saved","रिकॉर्डिंग सेव हो गई","Recording save ho gayi"],
+["rec_hide","The app hides and recording begins. Stop it from the notification.","ऐप छिप जाएगी और रिकॉर्डिंग शुरू होगी। रोकने के लिए नोटिफ़िकेशन में Stop दबाएँ।","App chhip jayegi aur recording shuru hogi. Rokne ke liye notification me Stop dabao."],
+["tool_title","Video tools","वीडियो टूल्स","Video tools"],
+["tool_resize","Resize an existing video","मौजूदा वीडियो का साइज़ बदलें","Maujooda video ka size badlo"],
+["v_file","File","फ़ाइल","File"],
+["v_res","Resolution","रेज़ोल्यूशन","Resolution"],
+["v_dur","Duration","अवधि","Duration"],
+["v_size","Size","साइज़","Size"],
+["v_out","Output","आउटपुट","Output"],
+["v_note_auto","Auto-detect is on, so the video is saved as it is, with no quality loss.","ऑटो-डिटेक्ट चालू है, इसलिए वीडियो जैसी है वैसी सेव होगी, क्वालिटी कम नहीं होगी।","Auto-detect ON hai, isliye video jaisi hai waisi save hogi, quality kam nahi hogi."],
+["v_note_conv","Will convert to {w} × {h}. It runs in real time and the screen must stay on. Experimental.","वीडियो {w} × {h} में बदली जाएगी। यह रियल-टाइम में होता है और स्क्रीन ऑन रखनी होगी। प्रायोगिक सुविधा।","Video {w} × {h} me convert hogi. Ye real-time me hota hai aur screen ON rakhni hogi. Experimental feature."],
+["v_save_orig","Save (original)","सेव करें (ओरिजिनल)","Save karo (original)"],
+["v_convert","Convert and save","बदलें और सेव करें","Convert karke save karo"],
+["v_cancel","Cancel","रद्द करें","Cancel"],
+["v_converting","Converting… keep the screen on.","बदल रहा है… स्क्रीन ऑन रखें।","Convert ho raha hai… screen ON rakho."],
+["v_cancelled","Cancelled.","रद्द किया गया।","Cancel ho gaya."],
+["v_done","Done: {w} × {h} ({s})","हो गया: {w} × {h} ({s})","Ho gaya: {w} × {h} ({s})"],
+["st_appear","Appearance","लुक","Appearance"],
+["st_theme","Theme","थीम","Theme"],
+["th_aurora","Aurora","ऑरोरा","Aurora"],
+["th_light","Light","लाइट","Light"],
+["th_midnight","Midnight","मिडनाइट","Midnight"],
+["th_ocean","Ocean","ओशन","Ocean"],
+["th_sunset","Sunset","सनसेट","Sunset"],
+["st_lang","Language","भाषा","Language"],
+["st_storage","Save location","सेव की जगह","Save location"],
+["st_perm","Permissions","परमिशन","Permissions"],
+["p_notif","Notifications","नोटिफ़िकेशन","Notifications"],
+["p_notif_d","Needed to stop a recording and for the Capture button","रिकॉर्डिंग रोकने और Capture बटन के लिए ज़रूरी","Recording rokne aur Capture button ke liye zaroori"],
+["p_mic","Microphone","माइक्रोफ़ोन","Microphone"],
+["p_mic_d","Needed to record your voice and app sound","आपकी और ऐप की आवाज़ रिकॉर्ड करने के लिए","Apni aur app ki awaaz record karne ke liye"],
+["p_store","Storage","स्टोरेज","Storage"],
+["p_store_d","Needed on Android 9 and older to save files","Android 9 और पुराने में फ़ाइल सेव करने के लिए","Android 9 aur purane me file save karne ke liye"],
+["p_screen","Screen capture","स्क्रीन कैप्चर","Screen capture"],
+["p_screen_d","For your safety Android asks \"Start now\" each time.","आपकी सुरक्षा के लिए Android हर बार \"Start now\" पूछता है।","Tumhari safety ke liye Android har baar \"Start now\" poochta hai."],
+["p_allow","Allow","अनुमति दें","Allow karo"],
+["p_all","Allow all","सभी की अनुमति दें","Sab allow karo"],
+["p_settings","Open settings","सेटिंग्स खोलें","Settings kholo"],
+["p_each","Every time","हर बार","Har baar"],
+["p_ok","Allowed","अनुमति मिली","Allowed"],
+["st_capture","Capture settings","कैप्चर सेटिंग","Capture settings"],
+["st_auto","Auto-detect screen size","स्क्रीन साइज़ ऑटो-डिटेक्ट","Screen size auto-detect"],
+["st_auto_d","ON uses your phone's exact screen size. OFF lets you choose.","ON में फ़ोन की सटीक स्क्रीन साइज़ इस्तेमाल होती है। OFF में आप खुद चुनते हैं।","ON me phone ki exact screen size use hoti hai. OFF me tum khud chunte ho."],
+["st_det","Detected","मिला","Detected"],
+["st_dev","Device","डिवाइस","Device"],
+["st_shotq","Crop output quality","क्रॉप आउटपुट क्वालिटी","Crop output quality"],
+["st_shotq_d","2K / 4K sets the long side to 2560 / 3840 px.","2K / 4K में लंबी साइड 2560 / 3840 px हो जाती है।","2K / 4K me lambi side 2560 / 3840 px ho jati hai."],
+["st_vres","Video resolution (when Auto is off)","वीडियो रेज़ोल्यूशन (Auto बंद होने पर)","Video resolution (Auto OFF ho tab)"],
+["st_sec","Security","सुरक्षा","Security"],
+["lock_t","App lock","ऐप लॉक","App lock"],
+["lock_d","Ask for your phone's PIN, pattern or fingerprint to open the app. Also hides the app preview in recent apps.","ऐप खोलने के लिए फ़ोन का PIN, पैटर्न या फ़िंगरप्रिंट माँगे। रीसेंट ऐप्स में ऐप का प्रिव्यू भी छिपा रहता है।","App kholne ke liye phone ka PIN, pattern ya fingerprint maange. Recent apps me app ka preview bhi chhupa rehta hai."],
+["lock_need","Set a screen lock (PIN, pattern or fingerprint) in your phone settings first.","पहले फ़ोन की सेटिंग्स में स्क्रीन लॉक (PIN, पैटर्न या फ़िंगरप्रिंट) लगाएँ।","Pehle phone settings me screen lock (PIN, pattern ya fingerprint) lagao."],
+["sec_note","This app has no internet access, keeps its data private to itself, and refuses to run if someone modifies it.","इस ऐप में इंटरनेट एक्सेस नहीं है, इसका डेटा सिर्फ़ इसी का रहता है, और कोई बदलाव करे तो यह चलने से मना कर देती है।","Is app me internet access nahi hai, iska data sirf isi ka rehta hai, aur koi chhedchhad kare to ye chalne se mana kar deti hai."],
+["st_about","About","जानकारी","About"],
+["st_ver","Version","वर्ज़न","Version"],
+["st_replay","Show the welcome tour again","वेलकम टूर दोबारा देखें","Welcome tour dobara dekho"],
+["ob_welcome","Welcome to Crop Tool","Crop Tool में आपका स्वागत है","Crop Tool me swagat hai"],
+["ob_welcome_d","Screenshots, screen recording and cropping in one clean app.","स्क्रीनशॉट, स्क्रीन रिकॉर्डिंग और क्रॉपिंग, सब एक ही ऐप में।","Screenshot, screen recording aur cropping, sab ek hi app me."],
+["ob_lang","Choose your language","अपनी भाषा चुनें","Apni language chuno"],
+["ob_theme","Pick a look","अपना लुक चुनें","Apna look chuno"],
+["ob_theme_d","You can change it any time in Settings.","आप इसे कभी भी सेटिंग्स में बदल सकते हैं।","Ise kabhi bhi Settings me badal sakte ho."],
+["ob_perm","Allow what is needed","ज़रूरी परमिशन दें","Zaroori permissions do"],
+["ob_perm_d","Only what the app needs to work. Nothing else.","सिर्फ़ वही जो ऐप को चलने के लिए चाहिए।","Sirf wahi jo app ko chalne ke liye chahiye."],
+["ob_loc","Where should files go?","फ़ाइलें कहाँ जाएँ?","Files kahan jayein?"],
+["ob_next","Next","आगे","Aage"],
+["ob_back","Back","पीछे","Peeche"],
+["ob_start","Get started","शुरू करें","Shuru karo"],
+["saved","Saved to {p}","{p} में सेव हुआ","{p} me save hua"],
+["saved_fb","Saved to {p}. Your folder was not available, so the default folder was used.","{p} में सेव हुआ। आपका फ़ोल्डर उपलब्ध नहीं था, इसलिए डिफ़ॉल्ट फ़ोल्डर इस्तेमाल हुआ।","{p} me save hua. Tumhara folder available nahi tha, isliye default folder use hua."],
+["storage_needed","Allow storage permission, then try again.","स्टोरेज परमिशन दें, फिर दोबारा कोशिश करें।","Storage permission do, phir dobara try karo."],
+["save_failed","Could not save: {e}","सेव नहीं हो पाया: {e}","Save nahi hua: {e}"],
+["notif_needed","Allow notifications first, otherwise you cannot stop the recording or use Capture.","पहले नोटिफ़िकेशन की अनुमति दें, वरना रिकॉर्डिंग रोक नहीं पाएँगे।","Pehle notifications allow karo, warna recording rok nahi paoge."],
+["shot_denied","Screen capture permission was not given.","स्क्रीन कैप्चर की अनुमति नहीं दी गई।","Screen capture ki permission nahi di gayi."],
+["shot_failed","Could not start the screenshot.","स्क्रीनशॉट शुरू नहीं हो पाया।","Screenshot shuru nahi ho paya."],
+["folder_failed","Could not use that folder. Try another one.","वह फ़ोल्डर इस्तेमाल नहीं हो पाया। दूसरा चुनें।","Wo folder use nahi ho paya. Dusra chuno."],
+["folder_set","Save folder set","सेव फ़ोल्डर सेट हो गया","Save folder set ho gaya"],
+["folder_reset","Using the default folder","डिफ़ॉल्ट फ़ोल्डर इस्तेमाल होगा","Default folder use hoga"],
+["share_failed","Could not share.","शेयर नहीं हो पाया।","Share nahi ho paya."],
+["open_failed","No app found to open this.","इसे खोलने वाला ऐप नहीं मिला।","Ise kholne wali app nahi mili."],
+["mic_denied","Microphone not allowed, so only video will be recorded.","माइक्रोफ़ोन की अनुमति नहीं मिली, इसलिए सिर्फ़ वीडियो रिकॉर्ड होगी।","Microphone permission nahi mili, isliye sirf video record hogi."],
+["rec_denied","Screen recording permission was not given.","स्क्रीन रिकॉर्डिंग की अनुमति नहीं दी गई।","Screen recording ki permission nahi di gayi."],
+["rec_cancelled","Recording cancelled.","रिकॉर्डिंग रद्द हुई।","Recording cancel ho gayi."],
+["rec_error","Recording problem: {e}","रिकॉर्डिंग में दिक्कत: {e}","Recording me dikkat: {e}"],
+["img_fail","Could not load the image.","इमेज लोड नहीं हो पाई।","Image load nahi hui."],
+["vid_fail","Could not load the video.","वीडियो लोड नहीं हो पाई।","Video load nahi hui."],
+["web_only","This works in the Android app.","यह Android ऐप में काम करता है।","Ye Android app me kaam karta hai."],
+["n_sys10","System sound is only recorded on Android 10 and newer.","सिस्टम साउंड सिर्फ़ Android 10+ में रिकॉर्ड होती है।","System sound sirf Android 10+ me record hoti hai."],
+["n_enc","This phone's encoder cannot handle that size, so it was reduced.","इस फ़ोन का एनकोडर इतना बड़ा साइज़ नहीं सँभाल पाता, इसलिए साइज़ घटाया गया।","Is phone ka encoder itna bada size support nahi karta, isliye size ghata diya gaya."],
+["n_mic","The microphone could not start.","माइक्रोफ़ोन शुरू नहीं हो पाया।","Microphone start nahi hua."]
+];
+var D = { en: {}, hi: {}, hn: {} };
+DICT_ROWS.forEach(function (r) { D.en[r[0]] = r[1]; D.hi[r[0]] = r[2]; D.hn[r[0]] = r[3]; });
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var qsa = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function even(v) { return Math.max(2, Math.round(v) & ~1); }
+function stamp() { var d = new Date(); return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "_" + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()); }
+function fmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+function fmtTime(s) { s = Math.round(s); return pad2(Math.floor(s / 60)) + ":" + pad2(s % 60); }
+function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+/* ---------- prefs ---------- */
+var NATIVE = !!window.Android;
+var prefs = { auto: true, quality: "orig", vres: "1080", sys: true, mic: true, mode: "full", part: "top", delay: 0, rdelay: 3, theme: "aurora", lang: "hn", onb: false, locSeen: false };
+try { var raw = localStorage.getItem("croptool.prefs.v2") || localStorage.getItem("croptool.prefs"); if (raw) { var p0 = JSON.parse(raw); for (var k0 in p0) if (k0 in prefs) prefs[k0] = p0[k0]; } } catch (e) {}
+function savePrefs() { try { localStorage.setItem("croptool.prefs.v2", JSON.stringify(prefs)); } catch (e) {} }
+function nat(fn) { if (!NATIVE) return null; try { return window.Android[fn].apply(window.Android, Array.prototype.slice.call(arguments, 1)); } catch (e) { return null; } }
+
+/* ---------- i18n ---------- */
+function t(k, p) {
+  var e = (D[prefs.lang] && D[prefs.lang][k]); if (e == null) e = D.en[k]; if (e == null) return k;
+  if (p) for (var n in p) e = e.split("{" + n + "}").join(p[n]);
+  return e;
+}
+function applyLang() {
+  document.documentElement.lang = prefs.lang === "en" ? "en" : (prefs.lang === "hi" ? "hi" : "hi-Latn");
+  qsa("[data-i]").forEach(function (el) { el.textContent = t(el.dataset.i); });
+  nat("setLang", prefs.lang);
+  buildSegs(); buildAspects(); renderLoc(); renderPerms(); renderThemes(); refreshVideoInfo(); recText(); paintMode(); paintLang(); renderOnb(true); showTab(CUR_TAB, true);
+}
+
+/* ---------- themes ---------- */
+var THEMES = { aurora: { bg: "#140C22", light: false, s: "#1F1433", a: "#7C5CFF", a2: "#FFA043" }, light: { bg: "#F3F5FA", light: true, s: "#FFFFFF", a: "#2F66F2", a2: "#6C4DF5" }, midnight: { bg: "#0B0D12", light: false, s: "#14171F", a: "#4C8DFF", a2: "#7C5CFF" },
+  ocean: { bg: "#071A21", light: false, s: "#0D2A33", a: "#1CC8B4", a2: "#3B9BFF" }, sunset: { bg: "#1A1020", light: false, s: "#26162F", a: "#FF7A59", a2: "#FF4F8B" } };
+function applyTheme(n) {
+  if (!THEMES[n]) n = "aurora"; prefs.theme = n; savePrefs();
+  document.documentElement.dataset.theme = n;
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEMES[n].bg;
+  nat("setTheme", THEMES[n].bg, THEMES[n].light);
+  renderThemes();
+}
+function themeGrid(el) {
+  el.innerHTML = "";
+  Object.keys(THEMES).forEach(function (n) {
+    var T = THEMES[n], b = document.createElement("button"); b.type = "button"; b.className = "theme" + (prefs.theme === n ? " on" : "");
+    b.innerHTML = '<div class="pv" style="background:' + T.bg + '"><i style="width:55%;background:' + T.s + '"></i><i style="width:80%;background:' + T.s + '"></i><i style="width:35%;background:linear-gradient(90deg,' + T.a + ',' + (T.p || T.a2) + ',' + T.a2 + ')"></i></div><div class="nm"><span>' + t("th_" + n) + '</span><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span></div>';
+    b.addEventListener("click", function () { applyTheme(n); });
+    el.appendChild(b);
+  });
+}
+function renderThemes() { themeGrid($("themeGrid")); var o = $("onbThemes"); if (o) themeGrid(o); }
+
+/* ---------- toast ---------- */
+function toast(msg) { var e = $("toast"); e.textContent = msg; e.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function () { e.classList.remove("on"); }, 3400); }
+window.toast = toast;
+
+/* ---------- device ---------- */
+var DEV = (function () {
+  var di = nat("deviceInfo"); try { di = JSON.parse(di); if (di && di.w) return { w: di.w, h: di.h, dpr: di.dpr, cls: di.model || "Android" }; } catch (e) {}
+  var dpr = window.devicePixelRatio || 1; return { w: Math.round(screen.width * dpr), h: Math.round(screen.height * dpr), dpr: dpr, cls: "Browser" };
+})();
+
+/* ---------- segmented controls ---------- */
+function seg(el, items, get, set) {
+  el.innerHTML = "";
+  items.forEach(function (it) {
+    var b = document.createElement("button"); b.type = "button"; b.dataset.v = it[0]; b.textContent = it[1];
+    b.addEventListener("click", function () { set(it[0]); paint(); }); el.appendChild(b);
+  });
+  function paint() { qsa("button", el).forEach(function (b) { b.classList.toggle("on", String(b.dataset.v) === String(get())); }); }
+  paint(); el._paint = paint;
+}
+function secLabel(n) { return n === 0 ? t("d_now") : t("d_sec", { n: n }); }
+function buildSegs() {
+  var Q = [["orig", t("q_orig")], ["2k", "2K"], ["4k", "4K"]], V = [["1080", "1080p"], ["2k", "2K"], ["4k", "4K"]];
+  seg($("qSeg"), Q, function () { return prefs.quality; }, setQuality); seg($("qSeg2"), Q, function () { return prefs.quality; }, setQuality);
+  seg($("vSeg2"), V, function () { return prefs.vres; }, function (v) { prefs.vres = v; savePrefs(); recOutText(); refreshVideoInfo(); });
+  seg($("delaySeg"), [0, 3, 5, 10].map(function (n) { return [n, secLabel(n)]; }), function () { return prefs.delay; }, function (v) { prefs.delay = +v; savePrefs(); });
+  seg($("rdelaySeg"), [0, 3, 5, 10].map(function (n) { return [n, n === 0 ? t("rec_off") : t("d_sec", { n: n })]; }), function () { return prefs.rdelay; }, function (v) { prefs.rdelay = +v; savePrefs(); });
+  seg($("partSeg"), [["top", t("part_top")], ["bottom", t("part_bottom")]], function () { return prefs.part; }, function (v) { prefs.part = v; savePrefs(); });
+  seg($("langSeg"), [["hi", "हिन्दी"], ["en", "English"], ["hn", "Hinglish"]], function () { return prefs.lang; }, setLang);
+  paintAuto();
+}
+function setQuality(v) { prefs.quality = v; savePrefs(); $("qSeg")._paint(); $("qSeg2")._paint(); updateCropInfo(); }
+function setLang(v) { prefs.lang = v; savePrefs(); applyLang(); }
+function paintLang() { $("langSeg")._paint && $("langSeg")._paint(); }
+
+/* ---------- tabs ---------- */
+var CUR_TAB = "shot", TITLES = {};
+function showTab(n, quiet) {
+  CUR_TAB = n;
+  ["shot", "rec", "set"].forEach(function (k) { $("v-" + k).classList.toggle("on", k === n); });
+  qsa("#tabbar button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === n); });
+  if (!quiet) $("scroll").scrollTop = 0;
+  if (n === "set") renderPerms();
+}
+qsa("#tabbar button").forEach(function (b) { b.addEventListener("click", function () { showTab(b.dataset.t); }); });
+
+/* ---------- save location ---------- */
+var FOLDER = { set: false, lost: false, name: "" }, afterFolder = null;
+function refreshFolder() { if (NATIVE) { try { FOLDER = JSON.parse(Android.getFolder()); } catch (e) {} } renderLoc(); }
+function renderLoc() {
+  var txt = FOLDER.set ? FOLDER.name : t("loc_default");
+  qsa(".locname").forEach(function (e) { e.textContent = txt; });
+  qsa(".locwarn").forEach(function (e) { e.classList.toggle("hidden", !FOLDER.lost); });
+  $("locReset").classList.toggle("hidden", !FOLDER.set);
+  if (window.renderOnbLoc) renderOnbLoc();
+}
+function pickFolder() { if (!NATIVE) { toast(t("web_only")); return; } Android.pickFolder(); }
+qsa("[data-act=pickFolder]").forEach(function (b) { b.addEventListener("click", pickFolder); });
+$("locReset").addEventListener("click", function () { nat("clearFolder"); prefs.locSeen = true; savePrefs(); refreshFolder(); toast(t("folder_reset")); });
+window.__folder = function () {
+  var was = FOLDER.set; refreshFolder();
+  if (FOLDER.set) { prefs.locSeen = true; savePrefs(); toast(t("folder_set")); }
+  var cb = afterFolder; afterFolder = null; closeSheet();
+  if (cb && FOLDER.set) cb();
+};
+function openSheet() { $("sheet").classList.remove("hidden"); }
+function closeSheet() { $("sheet").classList.add("hidden"); }
+$("sheetPick").addEventListener("click", function () { $("sheet").classList.add("hidden"); pickFolder(); });
+$("sheetDef").addEventListener("click", function () { prefs.locSeen = true; savePrefs(); var cb = afterFolder; afterFolder = null; closeSheet(); if (cb) cb(); });
+$("sheet").addEventListener("click", function (e) { if (e.target === $("sheet")) { afterFolder = null; closeSheet(); } });
+function gate(next) { if (!NATIVE) { toast(t("web_only")); return; } if (FOLDER.set || prefs.locSeen) { next(); return; } afterFolder = next; openSheet(); }
+
+/* ---------- screenshot tab ---------- */
+function paintMode() {
+  qsa(".mode").forEach(function (b) { b.classList.toggle("on", b.dataset.m === prefs.mode); });
+  $("partSeg").classList.toggle("hidden", prefs.mode !== "half");
+  $("modeHint").textContent = t("hint_" + prefs.mode);
+}
+qsa(".mode").forEach(function (b) { b.addEventListener("click", function () { prefs.mode = b.dataset.m; savePrefs(); paintMode(); }); });
+$("shotBtn").addEventListener("click", function () { gate(function () { Android.startShot(prefs.mode, prefs.part, prefs.delay); }); });
+$("galleryBtn").addEventListener("click", function () { $("fileShot").click(); });
+$("fileShot").addEventListener("change", function () { var f = this.files && this.files[0]; this.value = ""; if (f) openEditor(f); });
+
+var LAST = null;
+function showSaved(info) {
+  LAST = info; $("lastCard").classList.remove("hidden"); $("lastPath").textContent = info.path || "";
+  var im = $("lastThumb"); if (info.thumb) { im.src = info.thumb; im.classList.remove("hidden"); } else { im.classList.add("hidden"); im.removeAttribute("src"); }
+}
+$("lastOpen").addEventListener("click", function () { if (LAST && LAST.uri) nat("openUri", LAST.uri, LAST.mime || "image/png"); });
+$("lastShare").addEventListener("click", function () { if (LAST && LAST.uri) nat("shareUri", LAST.uri, LAST.mime || "image/png"); });
+
+/* ---------- pure crop geometry ---------- */
+function ratioOf(key, landscape) {
+  switch (key) { case "device": var r = DEV.w / DEV.h; return landscape ? 1 / r : r; case "9:16": return 9 / 16; case "16:9": return 16 / 9; case "1:1": return 1; case "4:5": return 4 / 5; case "3:4": return 3 / 4; default: return null; }
+}
+function fitAspect(ratio, W, H) { var nw = 1, nh = nw * W / (H * ratio); if (nh > 1) { nh = 1; nw = nh * H * ratio / W; } return { x: (1 - nw) / 2, y: (1 - nh) / 2, w: nw, h: nh }; }
+function resizeCorner(corner, p, base, ratio, W, H) {
+  var ax = corner === "tl" || corner === "bl" ? base.x + base.w : base.x, ay = corner === "tl" || corner === "tr" ? base.y + base.h : base.y;
+  var dx = Math.abs(p.x - ax), dy = Math.abs(p.y - ay), sx = p.x >= ax ? 1 : -1, sy = p.y >= ay ? 1 : -1;
+  if (ratio) { var maxW = sx > 0 ? 1 - ax : ax, maxH = sy > 0 ? 1 - ay : ay; var w = Math.min(Math.max(dx, dy * H * ratio / W), maxW), h = w * W / (H * ratio); if (h > maxH) { h = maxH; w = h * H * ratio / W; } dx = w; dy = h; }
+  dx = Math.max(dx, 0.06); dy = Math.max(dy, 0.06);
+  var x2 = ax + sx * dx, y2 = ay + sy * dy, x = clamp(Math.min(ax, x2), 0, 1), y = clamp(Math.min(ay, y2), 0, 1), r = clamp(Math.max(ax, x2), 0, 1), b = clamp(Math.max(ay, y2), 0, 1);
+  return { x: x, y: y, w: r - x, h: b - y };
+}
+function outputSize(cw, ch, q) { if (q === "orig") return { w: cw, h: ch }; var ls = q === "2k" ? 2560 : 3840, s = ls / Math.max(cw, ch); return { w: Math.round(cw * s), h: Math.round(ch * s) }; }
+function videoOut(w, h, auto, vres) { if (auto) return { w: even(w), h: even(h) }; var ls = vres === "4k" ? 3840 : (vres === "2k" ? 2560 : 1920), s = ls / Math.max(w, h); return { w: even(w * s), h: even(h * s) }; }
+
+/* ---------- crop editor ---------- */
+var S = { src: null, W: 0, H: 0, rect: { x: 0, y: 0, w: 1, h: 1 }, aspect: "free", dw: 0, dh: 0 }, PAD = 22, EDOPEN = false;
+var ASPECTS = [["free", "asp_free"], ["device", "asp_screen"], ["9:16"], ["16:9"], ["1:1"], ["4:5"], ["3:4"]];
+async function loadImage(file) {
+  try { if (window.createImageBitmap) return await createImageBitmap(file); } catch (e) {}
+  return await new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = fr.result; }; fr.onerror = rej; fr.readAsDataURL(file); });
+}
+async function openEditor(file) {
+  try {
+    var src = await loadImage(file); S.src = src; S.W = src.width || src.naturalWidth; S.H = src.height || src.naturalHeight;
+    S.rect = { x: 0, y: 0, w: 1, h: 1 }; S.aspect = "free"; EDOPEN = true; $("editor").classList.remove("hidden");
+    requestAnimationFrame(function () { layoutStage(); if (prefs.auto) setAspect("device"); else { buildAspects(); renderCrop(); } });
+  } catch (e) { toast(t("img_fail")); }
+}
+function closeEditor() { EDOPEN = false; S.src = null; $("editor").classList.add("hidden"); }
+$("edClose").addEventListener("click", closeEditor);
+$("edReset").addEventListener("click", function () { S.rect = { x: 0, y: 0, w: 1, h: 1 }; S.aspect = "free"; buildAspects(); renderCrop(); });
+function buildAspects() {
+  var box = $("aspects"); box.innerHTML = "";
+  ASPECTS.forEach(function (a) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip" + (S.aspect === a[0] ? " on" : ""); b.textContent = a[1] ? t(a[1]) : a[0];
+    b.addEventListener("click", function () { setAspect(a[0]); }); box.appendChild(b);
+  });
+}
+function setAspect(k) { S.aspect = k; var r = ratioOf(k, S.W > S.H); if (r) S.rect = fitAspect(r, S.W, S.H); buildAspects(); renderCrop(); }
+function layoutStage() {
+  var host = $("edHost"), availW = host.clientWidth - 12 - PAD * 2, availH = host.clientHeight - 12 - PAD * 2;
+  var s = Math.min(availW / S.W, availH / S.H); S.dw = Math.max(40, Math.floor(S.W * s)); S.dh = Math.max(40, Math.floor(S.H * s));
+  var wrap = $("wrap"); wrap.style.width = (S.dw + PAD * 2) + "px"; wrap.style.height = (S.dh + PAD * 2) + "px";
+  var st = $("stage"); st.style.width = S.dw + "px"; st.style.height = S.dh + "px";
+  var cv = $("cv"), dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(S.dw * dpr); cv.height = Math.round(S.dh * dpr); cv.style.width = S.dw + "px"; cv.style.height = S.dh + "px";
+  var ctx = cv.getContext("2d"); ctx.imageSmoothingQuality = "high"; ctx.drawImage(S.src, 0, 0, cv.width, cv.height);
+}
+function renderCrop() {
+  var r = S.rect, c = $("crop"); c.style.left = (r.x * S.dw) + "px"; c.style.top = (r.y * S.dh) + "px"; c.style.width = (r.w * S.dw) + "px"; c.style.height = (r.h * S.dh) + "px";
+  var pos = { tl: [r.x, r.y], tr: [r.x + r.w, r.y], bl: [r.x, r.y + r.h], br: [r.x + r.w, r.y + r.h] };
+  qsa(".hd", $("wrap")).forEach(function (h) { var p = pos[h.dataset.c]; h.style.left = (PAD + p[0] * S.dw) + "px"; h.style.top = (PAD + p[1] * S.dh) + "px"; });
+  updateCropInfo();
+}
+function cropPixels() { return { w: Math.max(1, Math.round(S.rect.w * S.W)), h: Math.max(1, Math.round(S.rect.h * S.H)) }; }
+function updateCropInfo() {
+  if (!S.src) return; var c = cropPixels(), o = outputSize(c.w, c.h, prefs.quality);
+  if (document.activeElement !== $("edW")) $("edW").value = c.w; if (document.activeElement !== $("edH")) $("edH").value = c.h;
+  $("cropInfo").textContent = c.w + " × " + c.h + "  →  " + o.w + " × " + o.h + " px";
+}
+function applySizeInput(which) {
+  if (!S.src) return; var c = cropPixels();
+  var w = parseInt($("edW").value, 10) || c.w, h = parseInt($("edH").value, 10) || c.h; w = clamp(w, 16, S.W); h = clamp(h, 16, S.H);
+  var r = ratioOf(S.aspect, S.W > S.H);
+  if (r) { if (which === "w") h = Math.round(w / r); else w = Math.round(h * r); if (h > S.H) { h = S.H; w = Math.round(h * r); } if (w > S.W) { w = S.W; h = Math.round(w / r); } }
+  var nw = w / S.W, nh = h / S.H, cx = S.rect.x + S.rect.w / 2, cy = S.rect.y + S.rect.h / 2;
+  S.rect = { x: clamp(cx - nw / 2, 0, 1 - nw), y: clamp(cy - nh / 2, 0, 1 - nh), w: nw, h: nh }; renderCrop();
+}
+$("edW").addEventListener("change", function () { applySizeInput("w"); });
+$("edH").addEventListener("change", function () { applySizeInput("h"); });
+(function () {
+  var drag = null;
+  function norm(e) { var b = $("stage").getBoundingClientRect(); return { x: clamp((e.clientX - b.left) / S.dw, 0, 1), y: clamp((e.clientY - b.top) / S.dh, 0, 1) }; }
+  function down(e, kind) { if (!S.src) return; e.preventDefault(); drag = { kind: kind, base: { x: S.rect.x, y: S.rect.y, w: S.rect.w, h: S.rect.h }, raw: { x: e.clientX, y: e.clientY } }; try { e.target.setPointerCapture(e.pointerId); } catch (x) {} }
+  $("crop").addEventListener("pointerdown", function (e) { down(e, "move"); });
+  qsa(".hd", $("wrap")).forEach(function (h) { h.addEventListener("pointerdown", function (e) { down(e, h.dataset.c); }); });
+  window.addEventListener("pointermove", function (e) {
+    if (!drag) return; e.preventDefault(); var b = drag.base;
+    if (drag.kind === "move") { var dx = (e.clientX - drag.raw.x) / S.dw, dy = (e.clientY - drag.raw.y) / S.dh; S.rect = { x: clamp(b.x + dx, 0, 1 - b.w), y: clamp(b.y + dy, 0, 1 - b.h), w: b.w, h: b.h }; }
+    else S.rect = resizeCorner(drag.kind, norm(e), b, ratioOf(S.aspect, S.W > S.H), S.W, S.H);
+    renderCrop();
+  }, { passive: false });
+  function up() { drag = null; } window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+})();
+window.addEventListener("resize", function () { if (EDOPEN && S.src) { layoutStage(); renderCrop(); } });
+function renderOutput() {
+  var c = cropPixels(), o = outputSize(c.w, c.h, prefs.quality), sx = Math.round(S.rect.x * S.W), sy = Math.round(S.rect.y * S.H);
+  var sw = Math.min(c.w, S.W - sx), sh = Math.min(c.h, S.H - sy), tw = o.w, th = o.h, MAX = 16000000;
+  if (tw * th > MAX) { var k = Math.sqrt(MAX / (tw * th)); tw = Math.floor(tw * k); th = Math.floor(th * k); }
+  var cv = document.createElement("canvas"); cv.width = tw; cv.height = th; var ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(S.src, sx, sy, sw, sh, 0, 0, tw, th); return cv;
+}
+var SAVE_CTX = null, SAVING = false;
+$("edSave").addEventListener("click", function () {
+  if (!S.src || SAVING) return;
+  if (!NATIVE) { toast(t("web_only")); return; }
+  var cv = renderOutput();
+  cv.toBlob(function (blob) {
+    if (!blob) { toast(t("img_fail")); return; }
+    SAVE_CTX = { kind: "shot", thumb: URL.createObjectURL(blob) }; SAVING = true; $("edSave").disabled = true;
+    nativeSave({ blob: blob, name: "screenshot_" + stamp() + ".png", type: "image/png" }, false);
+  }, "image/png");
+});
+
+/* ---------- native save pipeline ---------- */
+function abToB64(buf) { var b = new Uint8Array(buf), s = "", i, CH = 0x8000; for (i = 0; i < b.length; i += CH) s += String.fromCharCode.apply(null, b.subarray(i, i + CH)); return btoa(s); }
+async function nativeSave(item, share) {
+  try {
+    var id = Android.saveBegin(item.name, item.type), size = item.blob.size, CH = 786432;
+    for (var off = 0; off < size; off += CH) { var buf = await item.blob.slice(off, off + CH).arrayBuffer(); if (!Android.saveChunk(id, abToB64(buf))) { saveFinished(false, "save_failed:chunk"); return; } }
+    Android.saveEnd(id, !!share);
+  } catch (e) { saveFinished(false, "save_failed:" + e); }
+}
+function errText(code) {
+  var i = code.indexOf(":"), c = i > 0 ? code.slice(0, i) : code, d = i > 0 ? code.slice(i + 1) : "";
+  if (c === "save_failed" || c === "rec_save_failed") return t("save_failed", { e: d.split("|")[0] || "?" });
+  if (c === "rec_start_failed" || c === "rec_empty" || c === "rec_projection_failed") return t("rec_error", { e: d || "?" });
+  return t(c, { e: d });
+}
+function saveFinished(ok, code, path, uri, mime) {
+  SAVING = false; $("edSave").disabled = false;
+  if (!ok) { toast(errText(code)); if (SAVE_CTX && SAVE_CTX.thumb) { try { URL.revokeObjectURL(SAVE_CTX.thumb); } catch (e) {} } SAVE_CTX = null; return; }
+  toast(code === "saved_fallback" ? t("saved_fb", { p: path }) : t("saved", { p: path }));
+  var c = SAVE_CTX; SAVE_CTX = null;
+  if (c && c.kind === "shot") { closeEditor(); showTab("shot"); showSaved({ uri: uri, path: path, mime: mime, thumb: c.thumb }); }
+  else if (c && c.kind === "video") { showSavedVideo(path, uri, mime); }
+}
+window.__saveDone = saveFinished;
+var MSG_CODES = ["notif_needed", "shot_denied", "shot_failed", "folder_failed", "share_failed", "open_failed", "storage_needed"];
+window.__msg = function (code) { toast(MSG_CODES.indexOf(code) >= 0 ? t(code) : code); };
+
+/* ---------- record ---------- */
+var REC = { on: false, t0: 0, timer: 0, uri: "", mime: "" };
+function recOutText() { var o = videoOut(DEV.w, DEV.h, prefs.auto, prefs.vres); $("recOut").textContent = o.w + " × " + o.h + (prefs.auto ? " (auto)" : ""); }
+function recText() { $("rStat").textContent = REC.on ? t("rec_on") : (REC.saving ? t("rec_saving") : t("rec_tap")); }
+function recUi(on, elapsed) {
+  REC.on = on; REC.saving = false; $("recBtn").classList.toggle("on", on); if (on) { try { $("recVid").pause(); } catch (e) {} } clearInterval(REC.timer);
+  var tm = $("rTime"); tm.classList.toggle("idle", !on);
+  if (on) { REC.t0 = Date.now() - (elapsed || 0); var tick = function () { tm.textContent = fmtTime((Date.now() - REC.t0) / 1000); }; tick(); REC.timer = setInterval(tick, 500); } else tm.textContent = "00:00";
+  recText();
+}
+$("swSys").addEventListener("click", function () { prefs.sys = !prefs.sys; savePrefs(); this.setAttribute("aria-checked", prefs.sys); });
+$("swMic").addEventListener("click", function () { prefs.mic = !prefs.mic; savePrefs(); this.setAttribute("aria-checked", prefs.mic); });
+$("recBtn").addEventListener("click", function () {
+  if (REC.on) { REC.saving = true; recText(); nat("stopRecording"); return; }
+  gate(function () {
+    $("recResult").classList.add("hidden"); $("rStat").textContent = t("rec_hide");
+    Android.startRecording(JSON.stringify({ auto: prefs.auto, vres: prefs.vres, sys: prefs.sys, mic: prefs.mic, delay: prefs.rdelay }));
+  });
+});
+$("recOpen").addEventListener("click", function () { nat("openUri", REC.uri, REC.mime); });
+$("recShare").addEventListener("click", function () { nat("shareUri", REC.uri, REC.mime); });
+function recNote(n) { if (n.indexOf("Android 10") >= 0) return t("n_sys10"); if (n.indexOf("encoder") >= 0) return t("n_enc"); if (n.indexOf("Microphone") >= 0 || n.indexOf("Awaaz") >= 0) return t("n_mic"); return n; }
+var userPlay = false;
+function armPreview() { var v = $("recVid"); userPlay = false; try { v.pause(); } catch (e) {} v.controls = false; $("recPlay").classList.remove("hidden"); }
+$("recPlay").addEventListener("click", function () { userPlay = true; var v = $("recVid"); this.classList.add("hidden"); v.controls = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
+$("recVid").addEventListener("play", function () { if (!userPlay) { try { this.pause(); } catch (e) {} } });
+$("recVid").addEventListener("ended", function () { armPreview(); try { this.currentTime = 0; } catch (e) {} });
+function showRecResult(path, uri, mime, size, dur) {
+  REC.uri = uri; REC.mime = mime; $("recPath").textContent = path + "  ·  " + fmtSize(size) + "  ·  " + fmtTime(dur / 1000);
+  var v = $("recVid"); armPreview(); $("recPlay").classList.remove("hidden"); v.onerror = function () { $("recPlay").classList.add("hidden"); v.classList.add("hidden"); }; v.classList.remove("hidden");
+  v.src = "/preview/video?t=" + Date.now() + "#t=0.1"; v.load();
+  $("recResult").classList.remove("hidden"); showTab("rec");
+}
+window.__recState = function (state, msg, uri, mime, size, dur) {
+  if (state === "started") { recUi(true, 0); var extra = msg.split("\n").slice(1).join(" "); if (extra) toast(recNote(extra)); }
+  else if (state === "stopped" || state === "stopped_fallback") {
+    recUi(false); showRecResult(msg, uri, mime, size, dur);
+    toast(state === "stopped" ? t("saved", { p: msg }) : t("saved_fb", { p: msg }));
+  }
+  else if (state === "warn") toast(t(msg));
+  else if (state === "cancelled") { recUi(false); toast(t("rec_cancelled")); }
+  else if (state === "denied") { recUi(false); toast(t("rec_denied")); }
+  else { recUi(false); toast(errText(msg)); }
+};
+
+/* ---------- video tools (resize an existing video) ---------- */
+var V = { file: null, w: 0, h: 0, dur: 0, url: null, running: false, cancel: false }, VLAST = null;
+$("pickVid").addEventListener("click", function () { $("fileVid").click(); });
+$("fileVid").addEventListener("change", function () {
+  var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+  if (V.url) { try { URL.revokeObjectURL(V.url); } catch (e) {} }
+  V.file = f; $("vidOut").classList.add("hidden"); $("vStatus").textContent = "";
+  var v = document.createElement("video"); v.preload = "metadata"; v.muted = true; v.playsInline = true;
+  v.onloadedmetadata = function () { V.w = v.videoWidth; V.h = v.videoHeight; V.dur = v.duration; $("vidInfo").classList.remove("hidden"); refreshVideoInfo(); };
+  v.onerror = function () { toast(t("vid_fail")); };
+  try { V.url = URL.createObjectURL(f); v.src = V.url; v.load(); } catch (e) { toast(t("vid_fail")); }
+});
+function refreshVideoInfo() {
+  if (!V.file) return; var o = videoOut(V.w, V.h, prefs.auto, prefs.vres);
+  $("vName").textContent = V.file.name.length > 22 ? V.file.name.slice(0, 20) + "…" : V.file.name; $("vRes").textContent = V.w + " × " + V.h;
+  $("vDur").textContent = isFinite(V.dur) ? fmtTime(V.dur) : "-"; $("vSize").textContent = fmtSize(V.file.size); $("vOut").textContent = o.w + " × " + o.h;
+  $("vNote").textContent = prefs.auto ? t("v_note_auto") : t("v_note_conv", { w: o.w, h: o.h });
+  $("vGo").textContent = prefs.auto ? t("v_save_orig") : t("v_convert");
+}
+function saveVideo(blob, name, type) { if (!NATIVE) { toast(t("web_only")); return; } SAVE_CTX = { kind: "video" }; nativeSave({ blob: blob, name: name, type: type }, false); }
+function showSavedVideo(path, uri, mime) { VLAST = { uri: uri, mime: mime }; }
+$("vGo").addEventListener("click", function () {
+  if (!V.file || V.running) return;
+  if (prefs.auto) { saveVideo(V.file, "recording_" + stamp() + ".mp4", V.file.type || "video/mp4"); var pv = $("vidOut"); pv.src = V.url; pv.classList.remove("hidden"); }
+  else convertVideo();
+});
+$("vCancel").addEventListener("click", function () { V.cancel = true; });
+async function convertVideo() {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast(t("vid_fail")); return; }
+  var o = videoOut(V.w, V.h, false, prefs.vres); V.running = true; V.cancel = false;
+  $("vGo").disabled = true; $("vCancel").classList.remove("hidden"); $("vBar").classList.remove("hidden"); $("vBarI").style.width = "0%"; $("vStatus").textContent = t("v_converting");
+  var holder = $("vSrcHolder"); holder.innerHTML = "";
+  var v = document.createElement("video"); v.style.cssText = "width:100%;max-height:120px;border-radius:12px;background:#000;margin-top:8px"; v.playsInline = true; v.src = V.url; v.preload = "auto"; holder.appendChild(v);
+  var cv = document.createElement("canvas"); cv.width = o.w; cv.height = o.h; var ctx = cv.getContext("2d"), stream = cv.captureStream(30), ac = null;
+  try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { ac = new AC(); if (ac.resume) await ac.resume(); var node = ac.createMediaElementSource(v), dest = ac.createMediaStreamDestination(); node.connect(dest); dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); }); } } catch (e) { ac = null; }
+  var types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"], mime = "";
+  for (var i = 0; i < types.length; i++) { try { if (MediaRecorder.isTypeSupported(types[i])) { mime = types[i]; break; } } catch (e) {} }
+  var rec; try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: Math.min(40000000, Math.round(o.w * o.h * 5)) } : {}); } catch (e) { finishConvert(); toast(t("vid_fail")); return; }
+  var chunks = []; rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+  var done = new Promise(function (res) { rec.onstop = res; }); rec.start(500);
+  var raf = 0, stopped = false;
+  function stopRec() { if (stopped) return; stopped = true; cancelAnimationFrame(raf); try { rec.stop(); } catch (e) {} }
+  function frame() { try { ctx.drawImage(v, 0, 0, o.w, o.h); } catch (e) {} if (v.duration) $("vBarI").style.width = Math.min(100, v.currentTime / v.duration * 100) + "%"; if (V.cancel) { try { v.pause(); } catch (e) {} stopRec(); return; } if (!v.ended) raf = requestAnimationFrame(frame); }
+  v.onended = function () { frame(); stopRec(); }; v.onerror = function () { stopRec(); };
+  try { await v.play(); } catch (e) { stopRec(); await done; finishConvert(); toast(t("vid_fail")); return; }
+  raf = requestAnimationFrame(frame); await done;
+  try { stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} try { if (ac) ac.close(); } catch (e) {}
+  var wasCancel = V.cancel; finishConvert(); if (wasCancel) { $("vStatus").textContent = t("v_cancelled"); return; }
+  var type = (rec.mimeType || mime || "video/mp4").split(";")[0], blob = new Blob(chunks, { type: type });
+  if (!blob.size) { toast(t("vid_fail")); return; }
+  var ext = type.indexOf("webm") >= 0 ? "webm" : "mp4";
+  $("vStatus").textContent = t("v_done", { w: o.w, h: o.h, s: fmtSize(blob.size) });
+  var pv2 = $("vidOut"); pv2.src = URL.createObjectURL(blob); pv2.classList.remove("hidden");
+  saveVideo(blob, "recording_" + o.w + "x" + o.h + "_" + stamp() + "." + ext, type);
+}
+function finishConvert() { V.running = false; $("vGo").disabled = false; $("vCancel").classList.add("hidden"); $("vBar").classList.add("hidden"); $("vSrcHolder").innerHTML = ""; }
+
+/* ---------- permissions ---------- */
+var PERMS = [["notif", "i-bell", "p_notif", "p_notif_d"], ["mic", "i-mic", "p_mic", "p_mic_d"], ["storage", "i-disk", "p_store", "p_store_d"]];
+function permStatus() { try { return JSON.parse(nat("permStatus") || "{}"); } catch (e) { return {}; } }
+function permHtml(st, withScreen) {
+  var h = "";
+  PERMS.forEach(function (p) {
+    var s = st[p[0]] || "na"; if (s === "na") return;
+    var right = s === "ok" ? '<span class="pill"><svg class="ic"><use href="#i-check"/></svg>' + t("p_ok") + '</span>'
+      : '<button class="btn sm tint" data-perm="' + p[0] + '" data-st="' + s + '">' + t(s === "blocked" ? "p_settings" : "p_allow") + '</button>';
+    h += '<div class="row"><div class="ico"><svg class="ic"><use href="#' + p[1] + '"/></svg></div><div class="grow"><div class="tt">' + t(p[2]) + '</div><div class="dd">' + t(p[3]) + '</div></div>' + right + '</div>';
+  });
+  if (withScreen) h += '<div class="row"><div class="ico"><svg class="ic"><use href="#i-screen"/></svg></div><div class="grow"><div class="tt">' + t("p_screen") + '</div><div class="dd">' + t("p_screen_d") + '</div></div><span class="pill" style="background:var(--accent-soft);color:var(--accent)">' + t("p_each") + '</span></div>';
+  return h;
+}
+function bindPerm(el) {
+  qsa("[data-perm]", el).forEach(function (b) { b.addEventListener("click", function () { if (!NATIVE) { toast(t("web_only")); return; } if (b.dataset.st === "blocked") Android.openSettings(); else Android.requestPerm(b.dataset.perm); }); });
+}
+function renderPerms() {
+  var st = permStatus(), el = $("permList"); el.innerHTML = permHtml(st, true); bindPerm(el);
+  var o = $("onbPerms"); if (o) { o.innerHTML = permHtml(st, false); bindPerm(o); }
+}
+window.__perm = function () { renderPerms(); };
+
+/* ---------- settings misc ---------- */
+function paintAuto() { $("swAuto").setAttribute("aria-checked", prefs.auto); $("vSeg2").classList.toggle("dis", prefs.auto); }
+$("swAuto").addEventListener("click", function () { prefs.auto = !prefs.auto; savePrefs(); paintAuto(); recOutText(); refreshVideoInfo(); });
+function paintLock() { $("swLock").setAttribute("aria-checked", NATIVE ? !!nat("appLock") : false); }
+$("swLock").addEventListener("click", function () {
+  if (!NATIVE) { toast(t("web_only")); return; }
+  var want = !nat("appLock"); var ok = nat("setAppLock", want);
+  if (!ok) toast(t("lock_need")); paintLock();
+});
+paintLock();
+$("replay").addEventListener("click", function () { startOnb(); });
+$("devRes").textContent = DEV.w + " × " + DEV.h; $("devName").textContent = DEV.cls;
+
+/* ---------- onboarding ---------- */
+var OB = 0, OB_N = 4;
+function startOnb() { OB = 0; $("onb").classList.remove("hidden"); renderOnb(); }
+function renderOnb(quiet) {
+  if ($("onb").classList.contains("hidden")) return;
+  var b = $("onbBody"), h = "";
+  if (OB === 0) {
+    h = '<div class="logo"><svg class="ic"><use href="#i-shot"/></svg></div><h2>' + t("ob_welcome") + '</h2><p class="sub">' + t("ob_welcome_d") + '</p><div class="tt" style="font-weight:700;margin-bottom:10px;text-align:center">' + t("ob_lang") + '</div>';
+    [["hi", "हिन्दी"], ["en", "English"], ["hn", "Hinglish"]].forEach(function (l) { h += '<button class="opt' + (prefs.lang === l[0] ? " on" : "") + '" data-l="' + l[0] + '"><span>' + l[1] + '</span><svg class="ic"><use href="#i-check"/></svg></button>'; });
+  } else if (OB === 1) h = '<h2 style="margin-top:34px">' + t("ob_theme") + '</h2><p class="sub">' + t("ob_theme_d") + '</p><div class="themes" id="onbThemes"></div>';
+  else if (OB === 2) h = '<h2 style="margin-top:34px">' + t("ob_perm") + '</h2><p class="sub">' + t("ob_perm_d") + '</p><div class="card" id="onbPerms"></div>';
+  else h = '<h2 style="margin-top:34px">' + t("ob_loc") + '</h2><p class="sub">' + t("sheet_text") + '</p><div class="card"><div class="row" style="padding-top:0"><div class="ico"><svg class="ic"><use href="#i-folder"/></svg></div><div class="grow"><div class="tt locname"></div></div></div><button class="btn pri" id="onbPick" style="margin-top:8px"><span>' + t("loc_choose") + '</span></button><button class="btn" id="onbDef" style="margin-top:10px"><span>' + t("sheet_default") + '</span></button></div><p class="note">' + t("loc_hint") + '</p>';
+  b.innerHTML = h;
+  qsa("[data-l]", b).forEach(function (x) { x.addEventListener("click", function () { setLang(x.dataset.l); }); });
+  if (OB === 1) renderThemes(); if (OB === 2) renderPerms();
+  if (OB === 3) { renderLoc(); $("onbPick").addEventListener("click", pickFolder); $("onbDef").addEventListener("click", function () { prefs.locSeen = true; savePrefs(); nat("clearFolder"); refreshFolder(); finishOnb(); }); }
+  $("onbDots").innerHTML = new Array(OB_N + 1).join("<i></i>"); qsa("#onbDots i").forEach(function (d, i) { d.classList.toggle("on", i === OB); });
+  $("onbBack").classList.toggle("hidden", OB === 0); $("onbBack").textContent = t("ob_back");
+  $("onbNext").textContent = t(OB === OB_N - 1 ? "ob_start" : "ob_next");
+}
+window.renderOnbLoc = function () { if (OB === 3) qsa("#onbBody .locname").forEach(function (e) { e.textContent = FOLDER.set ? FOLDER.name : t("loc_default"); }); };
+function finishOnb() { prefs.onb = true; if (!FOLDER.set) prefs.locSeen = true; savePrefs(); $("onb").classList.add("hidden"); showTab("shot"); }
+$("onbNext").addEventListener("click", function () { if (OB === OB_N - 1) finishOnb(); else { OB++; renderOnb(); } });
+$("onbBack").addEventListener("click", function () { if (OB > 0) { OB--; renderOnb(); } });
+
+/* ---------- native entry points ---------- */
+window.__back = function () {
+  if (!$("sheet").classList.contains("hidden")) { afterFolder = null; closeSheet(); return true; }
+  if (EDOPEN) { closeEditor(); return true; }
+  if (!$("onb").classList.contains("hidden")) { if (OB > 0) { OB--; renderOnb(); } return true; }
+  if (CUR_TAB !== "shot") { showTab("shot"); return true; }
+  return false;
+};
+window.__resume = function () {
+  refreshFolder(); renderPerms();
+  if (NATIVE) { var on = !!Android.isRecording(); if (on && !REC.on) recUi(true, Android.recElapsed()); else if (!on && REC.on) recUi(false); }
+};
+window.__onIntent = function () {
+  if (!NATIVE) return;
+  var a = Android.takeAction();
+  if (a === "shot") { showTab("shot"); $("shotBtn").click(); } else if (a === "rec") { showTab("rec"); if (!REC.on) $("recBtn").click(); }
+  if (Android.takeShared()) { showTab("shot"); fetch("/shared?t=" + Date.now()).then(function (r) { return r.blob(); }).then(function (b) { openEditor(new File([b], "shared", { type: b.type || "image/png" })); }).catch(function () {}); }
+  var rr = Android.takeRec();
+  if (rr) { try { var q = JSON.parse(rr); showRecResult(q.path, q.uri, q.mime, q.size, q.dur); } catch (e) {} }
+  var s = Android.takeShot();
+  if (s) { try { var j = JSON.parse(s); showTab("shot"); showSaved({ uri: j.uri, path: j.path, mime: j.mime, thumb: "/preview/image?t=" + Date.now() }); toast(j.fell ? t("saved_fb", { p: j.path }) : t("saved", { p: j.path })); } catch (e) {} }
+};
+
+/* ---------- init ---------- */
+applyTheme(prefs.theme); refreshFolder(); recOutText();
+$("swSys").setAttribute("aria-checked", prefs.sys); $("swMic").setAttribute("aria-checked", prefs.mic);
+applyLang();
+if (NATIVE) {
+  if (Android.isRecording()) recUi(true, Android.recElapsed());
+  if (!prefs.onb) startOnb();
+  window.__onIntent();
+}
+window.__ct = { ratioOf: ratioOf, fitAspect: fitAspect, resizeCorner: resizeCorner, outputSize: outputSize, videoOut: videoOut, prefs: prefs, S: S };
+
+</script>
+</body>
+</html>

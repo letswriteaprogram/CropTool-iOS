@@ -1,0 +1,34 @@
+name: CropTool
+options:
+  bundleIdPrefix: com.croptool
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  CropTool:
+    type: application
+    platform: iOS
+    sources:
+      - path: CropTool
+    info:
+      path: CropTool/Info.plist
+      properties:
+        CFBundleDisplayName: Crop Tool
+        CFBundleShortVersionString: "2.6"
+        CFBundleVersion: "26"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSPhotoLibraryUsageDescription: Crop Tool ko aapki photos/videos edit karne ke liye access chahiye.
+        NSPhotoLibraryAddUsageDescription: Crop Tool edited screenshots aur videos ko Photos me save karta hai.
+        NSMicrophoneUsageDescription: Video edit/record ke liye microphone access.
+        NSCameraUsageDescription: Photo/video chunne ke liye camera access.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.croptool.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
